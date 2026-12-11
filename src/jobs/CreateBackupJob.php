@@ -15,6 +15,7 @@ use craft\queue\BaseJob;
 use lindemannrock\base\traits\QueueTtrTrait;
 use lindemannrock\logginglibrary\traits\LoggingTrait;
 use lindemannrock\redirectmanager\RedirectManager;
+use lindemannrock\redirectmanager\services\ScheduledBackupScheduler;
 use yii\queue\RetryableJobInterface;
 
 /**
@@ -112,7 +113,13 @@ class CreateBackupJob extends BaseJob implements RetryableJobInterface
     private function createBackup(): void
     {
         $backupService = RedirectManager::getInstance()->backup;
-        $backupPath = $backupService->createBackup($this->reason);
+        $identified = $this->isRecurringScheduledBackup()
+            && $this->recurringOwner === ScheduledBackupScheduler::RECURRING_OWNER
+            && $this->schedule !== ''
+            && $this->targetTimestamp !== null;
+        $backupPath = $identified
+            ? $backupService->createScheduledBackup($this->schedule, $this->targetTimestamp)
+            : $backupService->createBackup($this->reason);
 
         if ($backupPath !== null) {
             $this->logInfo('Scheduled backup created successfully', [

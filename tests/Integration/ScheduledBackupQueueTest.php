@@ -43,6 +43,7 @@ final class ScheduledBackupQueueTest extends TestCase
     private const START_TIMESTAMP = 1_800_000_000;
 
     private ?RecordingBackupSqsQueue $proxyQueue = null;
+    private bool $independentQueueTransaction = false;
     private bool $timePaused = false;
     private ?int $originalLogFlushInterval = null;
 
@@ -56,6 +57,10 @@ final class ScheduledBackupQueueTest extends TestCase
     protected function tearDown(): void
     {
         try {
+            if ($this->independentQueueTransaction) {
+                $ids = $this->ownerQuery()->select('id')->column();
+                Craft::$app->getDb()->createCommand()->delete('{{%queue}}', ['id' => $ids])->execute();
+            }
             if ($this->timePaused) {
                 DateTimeHelper::resume();
                 $this->timePaused = false;
@@ -175,6 +180,7 @@ final class ScheduledBackupQueueTest extends TestCase
     #[DataProvider('longScheduleProvider')]
     public function testLongSchedulesUseMultipleHandoffsWithoutCreatingAnEarlyBackup(string $schedule, int $delay): void
     {
+        $this->allowIndependentQueueTransaction();
         $queue = $this->installPortableQueue(true);
         $backup = new RecordingBackupService();
         $this->replacePluginComponent('backup', $backup);
@@ -227,6 +233,7 @@ final class ScheduledBackupQueueTest extends TestCase
 
     public function testLateHandoffQueuesTheFinalConsumerWithZeroDelay(): void
     {
+        $this->allowIndependentQueueTransaction();
         $queue = $this->installPortableQueue(true);
         $this->pauseAt(self::START_TIMESTAMP);
         $jobId = PortableQueueScheduler::push(
@@ -645,6 +652,7 @@ final class ScheduledBackupQueueTest extends TestCase
 
     public function testSchedulerDeferredHandoffCarriesThePortableMutex(): void
     {
+        $this->allowIndependentQueueTransaction();
         $queue = $this->installPortableQueue(true);
         $this->settings()->backupEnabled = true;
         $this->settings()->backupSchedule = 'monthly';
@@ -1108,6 +1116,13 @@ final class ScheduledBackupQueueTest extends TestCase
         self::assertStringNotContainsString('craftcms/cloud', $composer);
         self::assertStringNotContainsString('AWS_', $runtime);
         self::assertStringNotContainsString('CLOUD_', $runtime);
+    }
+
+    private function allowIndependentQueueTransaction(): void
+    {
+        // Deferred admission commits its own transaction on our connection-local queue.
+        Craft::$app->getDb()->getTransaction()?->rollBack();
+        $this->independentQueueTransaction = true;
     }
 
     private function installPortableQueue(bool $bounded): Queue

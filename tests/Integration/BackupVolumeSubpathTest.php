@@ -84,6 +84,26 @@ final class BackupVolumeSubpathTest extends TestCase
         self::assertDirectoryDoesNotExist($this->filesystemRoot . '/' . self::CANONICAL_ROOT . '/' . $name);
     }
 
+    public function testScheduledVolumeReplayPreservesThePublishedPairInItsSubpath(): void
+    {
+        $redirect = $this->seedRedirect();
+        $service = $this->backup();
+        $target = time();
+        $name = $service->createScheduledBackup('daily', $target);
+        self::assertIsString($name);
+        $before = $service->readVolumeBackupFile($name, 'redirects.json');
+        $metadata = $service->readVolumeBackupFile($name, 'metadata.json');
+        self::assertIsString($before);
+        self::assertIsString($metadata);
+        self::assertTrue($service->validateBackupIntegrity($metadata, $before, $name));
+        $redirect->destinationUrl = '/changed';
+        self::assertTrue($redirect->save(false));
+        self::assertSame($name, $service->createScheduledBackup('daily', $target));
+        self::assertSame($before, $service->readVolumeBackupFile($name, 'redirects.json'));
+        self::assertSame($metadata, $service->readVolumeBackupFile($name, 'metadata.json'));
+        self::assertSame([$name], array_column($service->getBackups(), 'dirname'));
+    }
+
     public function testRemoteLikeFilesystemUsesTheSameWrapperBackedLifecycle(): void
     {
         $remoteRoot = $this->createTrackedTempDirectory('redirect-remote-volume-subpath-');

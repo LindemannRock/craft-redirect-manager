@@ -167,6 +167,13 @@ Redirect Manager schedules recurring queue jobs for analytics cleanup and automa
 
 The queued job description shows when that specific queued row is due to run. Craft stores that description when the row is queued, so date/time format changes apply to newly queued rows. Existing delayed rows keep their old label until they run or are requeued. Queue labels stay compact: numeric months render numerically, while short and long month settings both render as short month names.
 
+## A scheduled backup worker stopped during deployment
+
+If the interrupted worker was running the previous plugin version, pause queue processing while you check its job ID, due time, and the scheduled backups in the configured storage. Older workers used a random directory name on every attempt. The new worker cannot automatically associate one of those directories with a specific queue row.
+
+- **If you can confirm publication**, keep that backup. Check the worker log for the path, verify that `metadata.json` identifies a scheduled backup, and compare its `checksum` with the SHA-256 of `redirects.json`. With the old worker stopped, release only that interrupted job ID from Craft’s queue. Load a CP page and verify that one future scheduled backup is pending before resuming workers.
+- **If publication is uncertain or no complete backup exists**, keep any existing files and allow the row to run on the updated worker. This may leave one additional snapshot for the transition. Verify the resulting backup and the next pending job before removing any duplicate through the Backups page.
+
 ## A scheduled backup shows System as its creator
 
 This is expected. Scheduled backups belong to Redirect Manager's scheduler rather than the account whose request happens to process Craft's queue, so the Backups page shows **System** in the **Created By** column. Control Panel manual backups and backups triggered by a user import or restore keep that account's attribution.

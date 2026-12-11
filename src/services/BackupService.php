@@ -68,6 +68,27 @@ class BackupService extends Component
      */
     public function createBackup(string $reason = 'import'): ?string
     {
+        return $this->writeBackup($reason, null);
+    }
+
+    /**
+     * Publish or reuse a scheduled occurrence while the scheduler holds its lifecycle lock.
+     *
+     * @internal
+     * @since 5.43.0
+     */
+    public function createScheduledBackup(string $schedule, int $targetTimestamp): ?string
+    {
+        if (!in_array($schedule, ['daily', 'weekly', 'monthly'], true) || $targetTimestamp <= 0) {
+            throw new \InvalidArgumentException('Invalid scheduled backup identity.');
+        }
+
+        $name = 'scheduled/' . gmdate('Y-m-d_H-i-s', $targetTimestamp) . '-' . $schedule;
+        return $this->writeBackup('scheduled', $name);
+    }
+
+    private function writeBackup(string $reason, ?string $occurrenceName): ?string
+    {
         $settings = RedirectManager::$plugin->getSettings();
 
         if (!$settings->backupEnabled) {
@@ -75,6 +96,13 @@ class BackupService extends Component
         }
 
         try {
+            if ($occurrenceName !== null) {
+                $published = $this->recoverScheduledBackup($occurrenceName);
+                if ($published !== null) {
+                    return $published;
+                }
+            }
+
             // Get all redirects
             $redirects = (new \craft\db\Query())
                 ->from('{{%redirectmanager_redirects}}')
@@ -86,7 +114,7 @@ class BackupService extends Component
 
             $timestamp = date('Y-m-d_H-i-s');
             $folder = $this->getFolderForReason($reason);
-            $backupName = $folder . '/' . $timestamp . '-' . bin2hex(random_bytes(6));
+            $backupName = $occurrenceName ?? $folder . '/' . $timestamp . '-' . bin2hex(random_bytes(6));
 
             $identity = strtolower($reason) === 'scheduled'
                 ? null
@@ -103,9 +131,9 @@ class BackupService extends Component
             ];
 
             if ($this->isUsingVolumeStorage()) {
-                $backupPath = $this->createVolumeBackup($backupName, $metadata, $redirects);
+                $backupPath = $this->createVolumeBackup($backupName, $metadata, $redirects, $occurrenceName !== null);
             } else {
-                $backupPath = $this->createLocalBackup($backupName, $metadata, $redirects);
+                $backupPath = $this->createLocalBackup($backupName, $metadata, $redirects, $occurrenceName !== null);
             }
 
             $this->logInfo('Backup created', [
@@ -269,7 +297,7 @@ class BackupService extends Component
         }
 
         // Accept legacy timestamps and the collision-safe suffixed form.
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(?:-[a-f0-9]{12})?$/', $name)) {
+        if (!$this->isValidBackupBasename($name, $folder)) {
             $this->logWarning('Invalid backup dirname format', ['dirname' => $dirname]);
             return null;
         }
@@ -467,11 +495,52 @@ class BackupService extends Component
             }
         }
 
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(?:-[a-f0-9]{12})?$/', $name)) {
+        if (!$this->isValidBackupBasename($name, $folder)) {
             return null;
         }
 
         return $folder ? ($folder . '/' . $name) : $name;
+    }
+
+    private function isValidBackupBasename(string $name, ?string $folder): bool
+    {
+        $suffix = $folder === 'scheduled' ? '[a-f0-9]{12}|daily|weekly|monthly' : '[a-f0-9]{12}';
+        return preg_match('/^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(?:-(?:' . $suffix . '))?$/D', $name) === 1;
+    }
+
+    private function stagingPath(string $path, bool $recurring): string
+    {
+        $suffix = $recurring ? 'scheduled' : bin2hex(random_bytes(6));
+        return dirname($path) . '/.' . basename($path) . '.staging-' . $suffix;
+    }
+
+    /** Recover only the paths reserved for this locked occurrence. */
+    private function recoverScheduledBackup(string $name): ?string
+    {
+        if (!$this->isUsingVolumeStorage()) {
+            $path = $this->getBackupRoot() . '/' . $name;
+            $this->removeOwnedLocalDirectory($this->stagingPath($path, true));
+            // Local publication is one rename after both members have been verified.
+            return is_dir($path) ? $path : null;
+        }
+
+        $volume = $this->getVolume();
+        $path = self::VOLUME_BACKUP_ROOT . '/' . $name;
+        $stage = $this->stagingPath($path, true);
+        if ($volume->directoryExists($path)) {
+            // A volume may move the two objects separately. Verify the destination before reclaiming staging.
+            if ($volume->fileExists($path . '/metadata.json') && $volume->fileExists($path . '/redirects.json')
+                && $this->validateBackupIntegrity($volume->read($path . '/metadata.json'), $volume->read($path . '/redirects.json'), $name)) {
+                $this->removeOwnedVolumeDirectory($stage, $volume);
+                return $name;
+            }
+            if (!$volume->directoryExists($stage)) {
+                throw new \RuntimeException('Published scheduled backup failed verification.');
+            }
+            $volume->deleteDirectory($path);
+        }
+        $this->removeOwnedVolumeDirectory($stage, $volume);
+        return null;
     }
 
     /**
@@ -480,7 +549,7 @@ class BackupService extends Component
      * @param array<string, mixed> $metadata
      * @param array<int, array<string, mixed>> $redirects
      */
-    private function createLocalBackup(string $backupName, array $metadata, array $redirects): string
+    private function createLocalBackup(string $backupName, array $metadata, array $redirects, bool $recurring): string
     {
         $redirectsContent = Json::encode($redirects, JSON_PRETTY_PRINT);
         $metadata = $this->withChecksumMetadata($metadata, $redirectsContent);
@@ -488,7 +557,7 @@ class BackupService extends Component
 
         $finalDir = $this->getBackupRoot() . '/' . $backupName;
         $parentDir = dirname($finalDir);
-        $stagingDir = $parentDir . '/.' . basename($finalDir) . '.staging-' . bin2hex(random_bytes(6));
+        $stagingDir = $this->stagingPath($finalDir, $recurring);
         $promotionSucceeded = false;
 
         try {
@@ -602,7 +671,7 @@ class BackupService extends Component
      * @param array<string, mixed> $metadata
      * @param array<int, array<string, mixed>> $redirects
      */
-    private function createVolumeBackup(string $backupName, array $metadata, array $redirects): string
+    private function createVolumeBackup(string $backupName, array $metadata, array $redirects, bool $recurring): string
     {
         $volume = $this->getVolume();
         $redirectsContent = Json::encode($redirects, JSON_PRETTY_PRINT);
@@ -611,7 +680,7 @@ class BackupService extends Component
 
         $finalPath = self::VOLUME_BACKUP_ROOT . '/' . $backupName;
         $parentPath = dirname($finalPath);
-        $stagingPath = $parentPath . '/.' . basename($finalPath) . '.staging-' . bin2hex(random_bytes(6));
+        $stagingPath = $this->stagingPath($finalPath, $recurring);
         $finalOwnershipEstablished = false;
         $promotionSucceeded = false;
 
