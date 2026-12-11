@@ -30,9 +30,9 @@
     },
     "require": {
         "php": "^8.2",
-        "craftcms/cms": "^5.12.3",
-        "lindemannrock/craft-plugin-base": "^5.40",
-        "lindemannrock/craft-logging-library": "^5.21"
+        "craftcms/cms": "^5.12.6",
+        "lindemannrock/craft-plugin-base": "^5.41.1",
+        "lindemannrock/craft-logging-library": "^5.21.2"
     },
     "require-dev": {
         "craftcms/ecs": "dev-main",
