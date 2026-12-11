@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.43.0](https://github.com/LindemannRock/craft-redirect-manager/compare/v5.42.0...v5.43.0) (2026-12-11)
+
+
+### Fixed
+
+* **backups:** prevent duplicate scheduled backups on replay ([e8aa109](https://github.com/LindemannRock/craft-redirect-manager/commit/e8aa1092634d1ef27b9bee1397ea310f0f9098c9))
+* **deps:** raise Craft, Base and Logging Library floors ([1e5dea9](https://github.com/LindemannRock/craft-redirect-manager/commit/1e5dea93bae4ae067a0a1ed221e4becd7eb667c3))
+
 ## [5.42.0](https://github.com/LindemannRock/craft-redirect-manager/compare/v5.41.2...v5.42.0) - 2026-11-27
 
 
