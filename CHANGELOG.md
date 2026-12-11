@@ -1,6 +1,6 @@
 # Changelog
 
-## [5.43.0](https://github.com/LindemannRock/craft-redirect-manager/compare/v5.42.0...v5.43.0) (2026-12-11)
+## [5.43.0](https://github.com/LindemannRock/craft-redirect-manager/compare/v5.42.0...v5.43.0) - 2026-12-11
 
 
 ### Fixed
