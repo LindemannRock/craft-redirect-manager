@@ -5,7 +5,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 export const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const approvedCustomerArchiveFileCount = 101;
+export const approvedCustomerArchiveFileCount = 102;
 const generatedOutput = 'src/web/assets/analytics/dist/analytics.js';
 const activeTemporaryPaths = new Set();
 let signalHandlersInstalled = false;
@@ -93,6 +93,8 @@ export function validateArchiveMembers(members) {
     for (const required of [
         'composer.json',
         'src/RedirectManager.php',
+        'src/translations/no/redirect-manager.php',
+        'src/translations/nb/redirect-manager.php',
         'src/presenters/StorageWarningPresentation.php',
         'src/migrations/m260825_000000_create_analytics_daily.php',
         'src/services/analytics/AnalyticsMaintenanceService.php',

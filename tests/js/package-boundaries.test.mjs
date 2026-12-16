@@ -59,7 +59,8 @@ function packageFixture() {
     const repository = path.join(root, 'repository');
     const clone = spawnSync('git', ['clone', '--no-hardlinks', '--quiet', packageRoot, repository], {encoding: 'utf8'});
     assert.equal(clone.status, 0, clone.stderr);
-    for (const relativePath of ['.gitignore', '.gitattributes', analyticsMigration]) {
+    for (const relativePath of ['.gitignore', '.gitattributes', analyticsMigration, 'src/translations/nb/redirect-manager.php']) {
+        mkdirSync(path.dirname(path.join(repository, relativePath)), {recursive: true});
         cpSync(path.join(packageRoot, relativePath), path.join(repository, relativePath));
     }
     return {root, repository};
@@ -113,6 +114,8 @@ test('customer archive preserves the approved runtime boundary', () => {
     let temporaryPath = '';
     const files = checkPackageExport(packageRoot, {onTemporaryPath: (value) => { temporaryPath = value; }});
     assert.equal(files.length, approvedCustomerArchiveFileCount);
+    assert.equal(files.includes('src/translations/no/redirect-manager.php'), true);
+    assert.equal(files.includes('src/translations/nb/redirect-manager.php'), true);
     assert.equal(files.includes('composer.json'), true);
     assert.equal(files.includes('tests/TestCase.php'), false);
     assert.equal(files.includes('src/presenters/StorageWarningPresentation.php'), true);

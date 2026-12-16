@@ -1,12 +1,12 @@
 {
     "schemaVersion": 1,
     "declared": {
-        "integrationClasses": 63,
-        "testMethods": 448
+        "integrationClasses": 64,
+        "testMethods": 449
     },
     "executed": {
-        "tests": 571,
-        "assertions": 5232,
+        "tests": 572,
+        "assertions": 5240,
         "errors": 0,
         "failures": 0,
         "skipped": 0,
