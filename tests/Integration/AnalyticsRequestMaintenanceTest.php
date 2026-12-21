@@ -133,8 +133,8 @@ final class AnalyticsRequestMaintenanceTest extends TestCase
         $queries = [];
         foreach (array_slice($logger->messages, $offset) as $message) {
             $sql = $message[0] ?? null;
-            $level = $message[1] ?? null;
-            $category = $message[2] ?? null;
+            $level = $message[1];
+            $category = $message[2];
             if (!is_string($sql) || !is_string($category)
                 || $level !== Logger::LEVEL_PROFILE_BEGIN
                 || !str_starts_with($category, 'yii\\db\\Command::')
