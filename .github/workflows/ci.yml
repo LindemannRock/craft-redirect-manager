@@ -1,4 +1,4 @@
-name: CI
+name: Redirect Manager CI
 
 on:
   pull_request:
