@@ -32,6 +32,8 @@ function fixture({
     mkdirSync(tempRoot, {recursive: true});
     mkdirSync(resourceRoot, {recursive: true});
     cpSync(runnerSource, path.join(fixturePackageRoot, 'scripts/test-craft-compat'));
+    cpSync(path.join(packageRoot, 'scripts/check-php-diagnostics.php'), path.join(fixturePackageRoot, 'scripts/check-php-diagnostics.php'));
+    writeFileSync(path.join(fixturePackageRoot, 'fixture.php'), '<?php');
     writeFileSync(path.join(fixturePackageRoot, 'composer.json'), JSON.stringify({
         name: 'lindemannrock/craft-redirect-manager',
         type: 'craft-plugin',
