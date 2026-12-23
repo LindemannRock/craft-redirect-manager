@@ -33,6 +33,11 @@ const constituents = [
         workspace: ['ddev', ['exec', 'cd plugins/redirect-manager && bash scripts/composer-audit']],
     },
     {
+        id: 'build-package-boundaries',
+        family: 'build-package-boundaries',
+        standalone: ['node', ['--test', 'tests/js/package-boundaries.test.mjs']],
+    },
+    {
         id: 'php-quality',
         family: 'php-static-style',
         standalone: ['composer', ['ci']],
@@ -66,11 +71,6 @@ const constituents = [
         id: 'pre-commit-hook-regressions',
         family: 'hook-routing',
         standalone: ['node', ['--test', 'tests/js/pre-commit-hook.test.mjs']],
-    },
-    {
-        id: 'build-package-boundaries',
-        family: 'build-package-boundaries',
-        standalone: ['node', ['--test', 'tests/js/package-boundaries.test.mjs']],
     },
     {
         id: 'orchestration-regressions',

@@ -11,12 +11,12 @@ const expectedIds = [
     'php-diagnostics',
     'platform-compatibility',
     'composer-audit',
+    'build-package-boundaries',
     'php-quality',
     'test-conventions',
     'runner-lifecycle-regressions',
     'disposable-phpunit',
     'pre-commit-hook-regressions',
-    'build-package-boundaries',
     'orchestration-regressions',
 ];
 
