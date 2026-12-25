@@ -415,7 +415,7 @@ class ImportExportController extends Controller
         $extension = ExportHelper::extensionForFormat($format);
         $filename = ExportHelper::filename($settings, ['export'], $extension);
 
-        return ExportHelper::dispatchTable($rows, $headers, $format, $filename, ['lastHit']);
+        return ExportHelper::dispatchTable($rows, $headers, $format, $filename, ['lastHit'], ['literalStrings' => true]);
     }
 
     /**

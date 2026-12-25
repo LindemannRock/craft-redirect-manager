@@ -112,6 +112,8 @@ To export your full redirect list as CSV:
 
 The export includes source URL, destination URL, site ID, source match mode, match type, status code, priority, enabled status, hit count, last-hit time, creation type, and source plugin. Creation type and source plugin are useful export context, but a later CSV import deliberately ignores those ownership fields and creates manual Redirect Manager-owned rows as described above.
 
+When you export rules to Excel, source and destination URLs stay as text. Priority and hit counts are numeric. The Enabled column uses `1` for enabled and `0` for disabled. Use CSV for the import wizard.
+
 The `redirectManager:exportRedirects` permission is required.
 
 ## Permissions summary

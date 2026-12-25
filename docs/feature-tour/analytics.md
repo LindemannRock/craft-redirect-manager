@@ -229,6 +229,8 @@ Manual analytics clearing remains available from **Redirect Manager > Analytics*
 
 Export 404 analytics as CSV from **Redirect Manager > Analytics > Export CSV**. Each row represents one daily dimensional aggregate and includes every tracked field — URL, referrer, site, hit count, handled status, the full request-type, traffic-type, device, browser, OS, and bot metadata, geographic country and city, the salted IP hash, user agent, and timestamps.
 
+For spreadsheet analysis, choose **Excel** when enabled. URLs and version labels stay as text, so `12.10` and `12.1` remain distinct. Sum the Hits column to count requests.
+
 The `redirectManager:exportAnalytics` permission is required to access the export button.
 
 ## Developer service reference
