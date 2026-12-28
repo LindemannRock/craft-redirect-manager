@@ -77,17 +77,17 @@ final class PortableCacheOwnershipTest extends TestCase
         self::assertTrue(Semver::satisfies('5.12.7', $craftConstraint));
 
         self::assertIsString($baseConstraint);
-        self::assertSame('^5.43.0', $baseConstraint);
-        self::assertFalse(Semver::satisfies('5.42.0', $baseConstraint));
-        self::assertTrue(Semver::satisfies('5.43.0', $baseConstraint));
+        self::assertSame('^5.44.0', $baseConstraint);
+        self::assertFalse(Semver::satisfies('5.43.0', $baseConstraint));
+        self::assertTrue(Semver::satisfies('5.44.0', $baseConstraint));
         self::assertTrue(Semver::satisfies('5.99.0', $baseConstraint));
         self::assertFalse(Semver::satisfies('6.0.0', $baseConstraint));
         self::assertSame('^1.12.33', $phpstanConstraint);
 
         self::assertIsString($loggingConstraint);
-        self::assertSame('^5.21.3', $loggingConstraint);
-        self::assertFalse(Semver::satisfies('5.21.2', $loggingConstraint));
-        self::assertTrue(Semver::satisfies('5.21.3', $loggingConstraint));
+        self::assertSame('^5.21.4', $loggingConstraint);
+        self::assertFalse(Semver::satisfies('5.21.3', $loggingConstraint));
+        self::assertTrue(Semver::satisfies('5.21.4', $loggingConstraint));
         self::assertTrue(Semver::satisfies('5.99.0', $loggingConstraint));
         self::assertFalse(Semver::satisfies('6.0.0', $loggingConstraint));
     }
