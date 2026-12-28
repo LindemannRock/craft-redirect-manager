@@ -1,5 +1,16 @@
 # Changelog
 
+## [5.43.1](https://github.com/LindemannRock/craft-redirect-manager/compare/v5.43.0...v5.43.1) (2026-12-28)
+
+
+### Fixed
+
+* **cp:** display Norwegian Bokmål for Craft accounts ([92a1285](https://github.com/LindemannRock/craft-redirect-manager/commit/92a1285dc587e75e44e77d0c1e1649639dfbaf9a))
+* **cp:** preserve header action order on narrow screens ([bd90549](https://github.com/LindemannRock/craft-redirect-manager/commit/bd905492b61c3e9ed6d23e5f242b69c83e4c6659))
+* **deps:** require Base 5.44.0 and Logging Library 5.21.4 ([e39663a](https://github.com/LindemannRock/craft-redirect-manager/commit/e39663ae04fd3c53a1d210c21be471b2340b7ca0))
+* **deps:** require Craft 5.12.7, Base 5.43.0 and Logging Library 5.21.3 ([7427f38](https://github.com/LindemannRock/craft-redirect-manager/commit/7427f38f1273435adf63af615866781beca3b5c1))
+* **import-export:** preserve rule and analytics text in Excel ([d92ef3c](https://github.com/LindemannRock/craft-redirect-manager/commit/d92ef3cd381fb122ec7b497782eb068876cef1f4))
+
 ## [5.43.0](https://github.com/LindemannRock/craft-redirect-manager/compare/v5.42.0...v5.43.0) - 2026-12-11
 
 
